@@ -25,7 +25,7 @@
 
 <p align="center"><sub>UIKit 与 SwiftUI 混合界面的真实采集快照：层级树、3D 预览和结构化检查器。</sub></p>
 
-> 当前处于早期开发阶段，尚未发布首个安装包。移动端 SDK 已[独立开源](https://github.com/FeliksLv01/ViewinSDK)，Android Maven 制品托管在公开 GitHub 仓库；SwiftPM 可使用 `0.1.0` 发布标签。以下说明区分已经实现的能力与仍待验证的部分。
+> 当前提供桌面预览版。移动端 SDK 已[独立开源](https://github.com/FeliksLv01/ViewinSDK)，Android Maven 制品托管在公开 GitHub 仓库；SwiftPM 可使用 `0.1.0` 发布标签。以下说明区分已经实现的能力与仍待验证的部分。
 
 ## 能做什么
 
@@ -56,7 +56,7 @@
 
 ### 1. 安装桌面 App
 
-桌面端最低要求 **macOS 15.6**。首个正式安装包发布后，可从 [GitHub Releases](https://github.com/FeliksLv01/Viewin/releases) 下载并放入“应用程序”目录。
+桌面端最低要求 **macOS 15.6**。从 [GitHub Releases](https://github.com/FeliksLv01/Viewin/releases) 下载通用架构 ZIP，解压后将 Viewin.app 放入“应用程序”目录。预览版未使用 Developer ID 签名，未经 Apple 公证，macOS 可能会阻止首次启动。
 
 ### 2. 在自己的 App 中启用 SDK
 
@@ -88,6 +88,12 @@ Android 最低 API 29。当前 Compose 适配基于 UI / tooling-data 1.10.6；�
 
 ### 3. 连接并检查
 
+**已有 LookinServer 的 iOS 应用**可直接连接，无需再集成 ViewinSDK。请先断开 Lookin 客户端，让应用保持在前台。Viewin 只读支持 LookinServer 协议 v7，可查看 UIKit / CALayer 层级、位置、可见性、基础属性和图层截图，保存为 `.viewin`。不提供 Lookin 属性编辑、完整属性组、SwiftUI 逻辑树或离线 Lookin 文件导入。
+
+桌面端和 CLI 按需启动内置的 `viewin-lookin-bridge` 进程，通过管道接收层级和图片。无需单独安装服务或配置额外的监听端口。
+
+模拟器自动扫描 `47164–47169`。USB 真机通过 usbmuxd 探测 `47175–47179`。使用 CLI 时先执行 `viewin --list`，真机用列表中的端口和设备编号指定目标，例如 `viewin --port 47175 --usb 3`。
+
 保持目标 App 在前台，打开 Viewin。启动页会显示找到的 App；仅找到一个时自动读取，多个时点击预览进入。检查期间可在工具栏切换 App，也可以打开已保存的快照。
 
 | 连接方式 | 当前状态 |
@@ -95,7 +101,7 @@ Android 最低 API 29。当前 Compose 适配基于 UI / tooling-data 1.10.6；�
 | iOS 模拟器 | 已验证，本机直连 SDK |
 | Android 模拟器 | 已验证，自动发现并建立 ADB 转发 |
 | Android USB 真机 | 连接路径已实现，需要授权 USB 调试；尚未完成真机实测 |
-| iOS USB 真机 | 待实现 |
+| iOS USB 真机 | 已实现 LookinServer 连接路径，待真机验证。ViewinSDK 暂不支持 |
 | 无线发现与配对 | 待实现 |
 
 SDK 默认只监听 `127.0.0.1:48721`。Android 需要先通过 Android Studio 或 `adb start-server` 启动本机 ADB 服务。Viewin 直接与 ADB 服务通信，按需发现设备和建立转发，无需桌面 App 启动外部 ADB 进程。
@@ -146,15 +152,7 @@ JSON 使用压缩存储；PNG 不重复压缩，图片按内容去重。CLI 的 
 
 ## 应用更新
 
-正式版通过 [Sparkle 2](https://sparkle-project.org/) 检查、下载并安装更新，更新文件托管在本仓库的 GitHub Releases。
-
-- App 菜单提供“检查更新…”，设置中可开关自动检查。
-- 默认关闭自动检查；开启后由 Sparkle 调度，不额外常驻轮询。
-- 更新源为最新正式 Release 的 `appcast.xml`，下载地址指向具体版本的安装包。
-- 更新使用 EdDSA 签名验证；私钥保存在发布者本地钥匙串，不提交到仓库。
-- Debug 构建禁用自更新，避免被正式版覆盖。
-
-**首次发布前，线上更新源尚不可用。** 本地构建通过不代表已经完成线上下载、替换和重启的升级验证。
+预览版请从 [GitHub Releases](https://github.com/FeliksLv01/Viewin/releases) 手动下载更新。v0.2.0 安装包禁用了 [Sparkle](https://sparkle-project.org/) 在线更新，未发布 `appcast.xml`。
 
 ## 实现参考与依赖
 

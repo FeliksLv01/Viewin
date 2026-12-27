@@ -1,10 +1,14 @@
+import ViewinBridge
 import Foundation
 import ViewinProtocol
 import ViewinSnapshot
 import ViewinTransport
 
 public struct InspectionTarget: Identifiable, Sendable, Equatable {
-  public var id: UInt16 { port }
+  public var id: String { "\(usbDeviceID.map(String.init) ?? "local"):\(port)" }
+  public let bridge: BridgeProvider?
+  public var bridgeName: String? { bridge?.rawValue }
+  public let usbDeviceID: Int?
   public let port: UInt16
   public let appName: String
   public let appId: String
@@ -19,8 +23,10 @@ public struct InspectionTarget: Identifiable, Sendable, Equatable {
   public let screenshotPNG: Data?
   public init(
     port: UInt16, appName: String, appId: String, deviceName: String, osVersion: String,
-    appIconPNG: Data? = nil, screenshotPNG: Data? = nil, platform: String = "ios"
+    appIconPNG: Data? = nil, screenshotPNG: Data? = nil, platform: String = "ios", bridge: BridgeProvider? = nil, usbDeviceID: Int? = nil
   ) {
+    self.bridge = bridge
+    self.usbDeviceID = usbDeviceID
     self.port = port
     self.appName = appName
     self.appId = appId
@@ -37,11 +43,15 @@ public struct InspectionCapture: Sendable {
 }
 @MainActor public enum InspectionClient {
   public static func discoverDevices() async -> [InspectionTarget] {
-    async let simulators = discoverSimulators()
+    async let simulators = nativeSimulators()
     async let android = discoverAndroid()
-    let targets = await (simulators + android).sorted { $0.port < $1.port }
-    var ports = Set<UInt16>()
-    return targets.filter { ports.insert($0.port).inserted }
+    async let bridged = BridgeClient.discoverAll(simulatorsOnly: false)
+    let targets = await (simulators + android + bridged).sorted {
+      if ($0.bridge == nil) != ($1.bridge == nil) { return $0.bridge == nil }
+      return $0.port == $1.port ? $0.id < $1.id : $0.port < $1.port
+    }
+    var ports = Set<String>()
+    return targets.filter { ports.insert($0.id).inserted }
   }
   public static func discoverAndroid() async -> [InspectionTarget] {
     let ports = await AndroidBridge.shared.ports()
@@ -51,6 +61,11 @@ public struct InspectionCapture: Sendable {
     }
   }
   public static func discoverSimulators() async -> [InspectionTarget] {
+    async let native = nativeSimulators()
+    async let bridged = BridgeClient.discoverAll(simulatorsOnly: true)
+    return await (native + bridged).sorted { $0.port < $1.port }
+  }
+  private static func nativeSimulators() async -> [InspectionTarget] {
     await discover(ports: Array(InspectionWire.simulatorPorts)) { port in
       try? await target(port: port, timeout: 1)
     }
@@ -72,9 +87,13 @@ public struct InspectionCapture: Sendable {
     }
   }
 
-  public static func target(port: UInt16, timeout: TimeInterval = 2) async throws
+  public static func target(port: UInt16, usbDeviceID: Int? = nil, timeout: TimeInterval = 2) async throws
     -> InspectionTarget
   {
+    if let provider = BridgeProvider.allCases.first(where: { $0.accepts(port: port, usb: usbDeviceID) }) {
+      return try await BridgeClient(provider).probe(port: port, usb: usbDeviceID, timeout: timeout)
+    }
+    guard usbDeviceID == nil else { throw CocoaError(.coderInvalidValue) }
     let connection = FramedConnection(port: port)
     let timer = Task {
       try? await Task.sleep(nanoseconds: UInt64(max(0, timeout) * 1_000_000_000))
@@ -100,6 +119,7 @@ public struct InspectionCapture: Sendable {
       appIconPNG: previews["app-icon"], screenshotPNG: previews["app-preview"], platform: target.platform)
   }
   public static func capture(_ target: InspectionTarget) async throws -> InspectionCapture {
+    if let provider = target.bridge { return try await BridgeClient(provider).capture(target) }
     let connection = FramedConnection(port: target.port)
     defer { connection.close() }
     try await connection.start()

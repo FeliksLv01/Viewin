@@ -25,7 +25,7 @@
 
 <p align="center"><sub>A capture of a mixed UIKit and SwiftUI interface, with its hierarchy, 3D preview, and structured inspector.</sub></p>
 
-> Viewin is in early development. The first installer has not been released yet. The mobile SDK is [open source](https://github.com/FeliksLv01/ViewinSDK). Android Maven artifacts are available from its public GitHub-hosted repository; SwiftPM can use the `0.1.0` release tag. The sections below distinguish implemented features from capabilities that still need validation.
+> Viewin is in early development. Desktop preview builds are available. The mobile SDK is [open source](https://github.com/FeliksLv01/ViewinSDK). Android Maven artifacts are available from its public GitHub-hosted repository; SwiftPM can use the `0.1.0` release tag. The sections below distinguish implemented features from capabilities that still need validation.
 
 ## Features
 
@@ -56,7 +56,7 @@ Snapshots record missing information, partial captures, and unsupported capabili
 
 ### 1. Install the desktop app
 
-Viewin requires **macOS 15.6 or later**. Once the first installer is published, download it from [GitHub Releases](https://github.com/FeliksLv01/Viewin/releases) and move it to Applications.
+Viewin requires **macOS 15.6 or later**. Download the universal ZIP from [GitHub Releases](https://github.com/FeliksLv01/Viewin/releases), unzip it and move Viewin.app to Applications. Preview builds lack Developer ID signing and Apple notarization. macOS may block the first launch.
 
 ### 2. Enable the SDK in your app
 
@@ -88,6 +88,12 @@ Android API 29 or later is required. The current Compose integration targets UI 
 
 ### 3. Connect and inspect
 
+**iOS apps with LookinServer** can connect without adding ViewinSDK. Disconnect the Lookin client and keep the app in the foreground. The read-only adapter supports LookinServer protocol v7, including UIKit / CALayer hierarchy, frames, visibility, basic properties, layer images and saving as `.viewin`. It does not import Lookin files, edit properties, reproduce all attribute groups or extract the SwiftUI logical tree.
+
+The desktop app and CLI launch the bundled `viewin-lookin-bridge` on demand and receive snapshots and images over pipes. No separate service or extra listening port is required.
+
+Discovery checks simulator ports `47164–47169` and USB ports `47175–47179` via usbmuxd. Run `viewin --list` and use the reported port and USB device ID for a physical device, e.g. `viewin --port 47175 --usb 3`.
+
 Keep the target app in the foreground and open Viewin. The start screen shows discovered apps. A single app is captured automatically; with multiple apps, click a preview to enter. Switch apps from the toolbar or open a saved snapshot at any time.
 
 | Connection | Current status |
@@ -95,7 +101,7 @@ Keep the target app in the foreground and open Viewin. The start screen shows di
 | iOS simulator | Verified; direct local connection to the SDK |
 | Android emulator | Verified; automatic discovery and ADB forwarding |
 | Android device over USB | Implemented; requires USB debugging authorization; physical-device testing is pending |
-| iOS device over USB | Planned |
+| iOS device over USB | LookinServer path implemented, pending device verification. ViewinSDK is unsupported |
 | Wireless discovery and pairing | Planned |
 
 By default, the SDK listens only on `127.0.0.1:48721`. For Android, start the local ADB server through Android Studio or `adb start-server` first. Viewin communicates directly with the ADB server to discover devices and establish forwarding on demand, without launching an external ADB process.
@@ -146,15 +152,7 @@ JSON is compressed; PNG images are stored without additional compression and ded
 
 ## App Updates
 
-Release builds use [Sparkle 2](https://sparkle-project.org/) to check for, download, and install updates hosted on this repository’s GitHub Releases.
-
-- Choose “Check for Updates…” from the app menu, or enable automatic checks in Settings.
-- Automatic checks are off by default. When enabled, Sparkle handles scheduling without an additional polling loop.
-- The update feed is the latest stable release’s `appcast.xml`; downloads point to a specific release archive.
-- Updates are verified with EdDSA signatures. The private key stays in the publisher’s local Keychain and is not committed to the repository.
-- Debug builds disable self-updates to avoid being replaced by a release build.
-
-**The online update feed is unavailable until the first release is published.** Successful local builds do not constitute verification of downloading, replacing, and relaunching an installed app.
+Download preview updates manually from [GitHub Releases](https://github.com/FeliksLv01/Viewin/releases). The v0.2.0 package disables [Sparkle](https://sparkle-project.org/) updates and ships without an `appcast.xml` feed.
 
 ## References and Dependencies
 

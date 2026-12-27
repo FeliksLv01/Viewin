@@ -29,11 +29,20 @@ xcodebuild -project Viewin.xcodeproj -scheme Viewin \
 
 swift test --package-path Core --scratch-path .build/viewin-core
 
-# 从源码运行 CLI
+# 从源码运行 CLI，先构建同目录的桥接程序
+swift build --package-path Core --scratch-path .build/viewin-core --product viewin-lookin-bridge
 swift run --package-path Core --scratch-path .build/viewin-core viewin --list
 ```
 
-沙盒和 Sparkle 的本地调试建议使用 Apple Development 签名。Xcode 的 Embed CLI 阶段会把 CLI 和语言资源一起打包进 App。
+沙盒和 Sparkle 的本地调试建议使用 Apple Development 签名。Xcode 的 Embed CLI 阶段会把 CLI、`viewin-lookin-bridge` 和语言资源一起打包进 App。
+
+### 采集桥接
+
+`ViewinBridge` 定义本地请求、响应、分帧和已注册的采集源。`ViewinConnection` 中的 `BridgeClient` 只从 App 的 `Contents/Helpers` 或 CLI 同级目录启动已注册的程序。LookinServer 的 PeerTalk、归档解码和层级转换都在 `LookinBridge` 可执行目标内。原生 SDK 保持原有连接方式。
+
+每个进程只处理一次 `discover`、`probe` 或 `capture`。stdin、stdout 使用 UInt32 大端长度帧。首帧为 JSON，响应中的 `InspectionResponse.imageIds` 指定后续图片帧的顺序。诊断输出只走 stderr。父进程校验请求 ID、协议版本和图片清单，并在取消或超时时终止子进程。
+
+在模拟器前台运行上游 LookinDemoSwift 后，可执行 `VIEWIN_LOOKIN_PORT=47164 swift test --package-path Core` 验证跨进程采集和快照读写。端口按实际监听值调整。
 
 `Config/Base.xcconfig` 管理正式 App 名称、Bundle ID、版本号和更新验证公钥；`Debug.xcconfig` 覆盖开发版名称与 Bundle ID。版本升级不需要直接编辑 `.pbxproj`。
 

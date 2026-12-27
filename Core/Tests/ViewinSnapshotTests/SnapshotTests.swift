@@ -5,6 +5,18 @@ import ViewinProtocol
 @testable import ViewinSnapshot
 
 final class SnapshotTests: XCTestCase {
+    func testUnsafeExportIDsAndDuplicateResourcePathsAreRejected() throws {
+        for ids in [["../outside"], ["a/b"], ["a\0b"], ["a", "b"]] {
+            let data = try modified { object in
+                object["images"] = ids.map { id in
+                    ["id": id, "path": "images/example.png", "mimeType": "image/png",
+                     "pixelWidth": 1, "pixelHeight": 1] as [String: Any]
+                }
+            }
+            XCTAssertThrowsError(try SnapshotDocument(data: data))
+        }
+    }
+
     func testNodeImageReferencesMustResolveAndSurviveRoundTrip() throws {
         let invalid = try modified { object in
             var nodes = object["nodes"] as! [[String: Any]]

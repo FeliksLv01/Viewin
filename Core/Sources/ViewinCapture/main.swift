@@ -8,7 +8,7 @@ import ViewinSnapshot
       let args = Array(CommandLine.arguments.dropFirst())
       if args.contains("--help") {
         writeOutput(
-          "viewin [--list] [--port PORT] [--output FILE.viewin] [--format viewin|json]"
+          "viewin [--list] [--port PORT [--usb DEVICE_ID]] [--output FILE.viewin] [--format viewin|json]"
         )
         writeOutput(
           "Default: one .viewin snapshot. --format json exports a diagnostic JSON + images folder."
@@ -22,21 +22,30 @@ import ViewinSnapshot
       guard ["viewin", "json"].contains(format) else {
         throw SnapshotIssue(message: L10n.text("不支持的格式，请使用 viewin 或 json。"))
       }
-      let port = args.firstIndex(of: "--port").flatMap {
-        $0 + 1 < args.count ? UInt16(args[$0 + 1]) : nil
+      let usb = args.firstIndex(of: "--usb").flatMap {
+        $0 + 1 < args.count ? Int(args[$0 + 1]) : nil
+      }
+      guard !args.contains("--usb") || (usb != nil && args.contains("--port")) else {
+        throw SnapshotIssue(message: "Usage: --port PORT --usb DEVICE_ID")
       }
       let targets: [InspectionTarget]
-      if let port {
-        targets = [try await InspectionClient.target(port: port)]
+      if let index = args.firstIndex(of: "--port") {
+        guard index + 1 < args.count, let port = UInt16(args[index + 1]), port > 0 else {
+          throw SnapshotIssue(message: "Usage: --port PORT (1...65535)")
+        }
+        targets = [try await InspectionClient.target(port: port, usbDeviceID: usb)]
       } else {
         targets = await InspectionClient.discoverDevices()
       }
       if args.contains("--list") {
-        for target in targets { writeOutput("\(target.port)\t\(target.appName)\t\(target.deviceName)") }
+        for target in targets {
+          let suffix = target.usbDeviceID.map { "\t--usb \($0)" } ?? ""
+          writeOutput("\(target.port)\t\(target.appName)\t\(target.deviceName)\(suffix)")
+        }
         return
       }
       guard let target = targets.first else {
-        throw SnapshotIssue(message: L10n.text("没有找到前台 Viewin SDK App。请先运行 Demo。"))
+        throw SnapshotIssue(message: L10n.text("没有找到前台 ViewinSDK 或 LookinServer 应用。"))
       }
       let destination =
         args.firstIndex(of: "--output").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }

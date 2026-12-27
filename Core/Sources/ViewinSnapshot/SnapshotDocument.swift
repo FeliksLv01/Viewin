@@ -101,12 +101,15 @@ public struct SnapshotDocument: Sendable {
             }
         }
         let imageIds = snapshot.images.map(\.id)
-        guard Set(imageIds).count == imageIds.count else {
-            throw SnapshotIssue(message: L10n.text("图片 ID 重复。"))
+        guard Set(imageIds).count == imageIds.count,
+              Set(snapshot.images.map(\.path)).count == imageIds.count else {
+            throw SnapshotIssue(message: L10n.text("图片 ID 或路径重复。"))
         }
         for image in snapshot.images {
             let components = image.path.split(separator: "/", omittingEmptySubsequences: false)
-            guard !image.path.isEmpty, !image.path.hasPrefix("/"), !image.path.contains("\\"),
+            // The diagnostic CLI uses the ID as a single filename component.
+            guard !image.id.isEmpty, !image.id.contains("/"), !image.id.contains("\\"),
+                  !image.id.contains("\0"), !image.path.isEmpty, !image.path.hasPrefix("/"), !image.path.contains("\\"),
                   !components.contains(".."), !components.contains("."), !components.contains(""),
                   !image.path.contains(":"), image.pixelWidth > 0, image.pixelHeight > 0 else {
                 throw SnapshotIssue(message: L10n.format("图片路径或尺寸无效：%@", String(describing: image.id)))

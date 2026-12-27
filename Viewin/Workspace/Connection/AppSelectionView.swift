@@ -77,7 +77,7 @@ struct AppSelectionView: View {
           }.scrollBounceBehavior(.basedOnSize).fixedSize(horizontal: false, vertical: true)
         }
       } else if isStartup && !workspace.isScanning {
-        Text(L10n.text("请打开集成了 ViewinSDK 的 App，然后重新查找。"))
+        Text(L10n.text("请打开集成了 ViewinSDK 或 LookinServer 的 App，然后重新查找。"))
           .font(.system(size: 13)).foregroundStyle(.secondary).padding(.vertical, 24)
       }
       HStack(spacing: 16) {
@@ -86,7 +86,7 @@ struct AppSelectionView: View {
           .popover(isPresented: $showingHelp) {
             VStack(alignment: .leading, spacing: 10) {
               Text(L10n.text("连接 App")).font(.headline)
-              Text(L10n.text("将集成了 ViewinSDK 的 App 保持在前台，然后重新查找。支持 iOS 模拟器、Android 模拟器和已授权的 Android USB 设备。"))
+              Text(L10n.text("将集成了 ViewinSDK 或 LookinServer 的 App 保持在前台，然后重新查找。支持 iOS 模拟器、Android 模拟器和已授权的 Android USB 设备。"))
               Text(L10n.text("Android 需先启动 Android Studio 或 ADB 服务，并授权 USB 调试。连接时自动建立转发。"))
                 .foregroundStyle(.secondary)
               Button(L10n.text("重新查找")) {
@@ -135,7 +135,7 @@ struct AppSelectionCard: View {
           Image(systemName: "iphone.gen3").font(.system(size: 24)).foregroundStyle(.secondary)
           VStack(alignment: .leading, spacing: 2) {
             Text(target.deviceName).font(.system(size: 12)).lineLimit(1)
-            Text(target.osDescription)
+            Text(target.osDescription + (target.bridgeName.map { " · " + $0 } ?? ""))
               .font(.system(size: 11)).foregroundStyle(.secondary)
           }
         }

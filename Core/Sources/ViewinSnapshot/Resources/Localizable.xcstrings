@@ -919,19 +919,19 @@
       },
       "generatesSymbol": false
     },
-    "图片 ID 重复。": {
+    "图片 ID 或路径重复。": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "图片 ID 重复。"
+            "value": "图片 ID 或路径重复。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Duplicate image ID."
+            "value": "Duplicate image ID or path."
           }
         }
       },
@@ -1351,19 +1351,19 @@
       },
       "generatesSymbol": false
     },
-    "将集成了 ViewinSDK 的 App 保持在前台，然后重新查找。支持 iOS 模拟器、Android 模拟器和已授权的 Android USB 设备。": {
+    "将集成了 ViewinSDK 或 LookinServer 的 App 保持在前台，然后重新查找。支持 iOS 模拟器、Android 模拟器和已授权的 Android USB 设备。": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将集成了 ViewinSDK 的 App 保持在前台，然后重新查找。支持 iOS 模拟器、Android 模拟器和已授权的 Android USB 设备。"
+            "value": "将集成了 ViewinSDK 或 LookinServer 的 App 保持在前台，然后重新查找。支持 iOS 模拟器、Android 模拟器和已授权的 Android USB 设备。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep an app with ViewinSDK in the foreground, then search again. Supports iOS simulators, Android emulators, and authorized Android USB devices."
+            "value": "Keep an app with ViewinSDK or LookinServer in the foreground, then search again. Supports iOS simulators, Android emulators, and authorized Android USB devices."
           }
         }
       },
@@ -2755,19 +2755,19 @@
       },
       "generatesSymbol": false
     },
-    "没有找到前台 Viewin SDK App。请先运行 Demo。": {
+    "没有找到前台 ViewinSDK 或 LookinServer 应用。": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "没有找到前台 Viewin SDK App。请先运行 Demo。"
+            "value": "没有找到前台 ViewinSDK 或 LookinServer 应用。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No foreground Viewin SDK app found. Run an app with the SDK first."
+            "value": "No foreground app with ViewinSDK or LookinServer found."
           }
         }
       },
@@ -3457,19 +3457,19 @@
       },
       "generatesSymbol": false
     },
-    "请打开集成了 ViewinSDK 的 App，然后重新查找。": {
+    "请打开集成了 ViewinSDK 或 LookinServer 的 App，然后重新查找。": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请打开集成了 ViewinSDK 的 App，然后重新查找。"
+            "value": "请打开集成了 ViewinSDK 或 LookinServer 的 App，然后重新查找。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open an app with ViewinSDK, then search again."
+            "value": "Open an app with ViewinSDK or LookinServer, then search again."
           }
         }
       },

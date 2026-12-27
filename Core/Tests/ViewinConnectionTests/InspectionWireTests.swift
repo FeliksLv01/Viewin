@@ -40,6 +40,32 @@ import ViewinConnection
     XCTAssertEqual(first, data); XCTAssertEqual(String(data: second, encoding: .utf8), "second")
     await fulfillment(of: [completed], timeout: 3)
   }
+  func testRequestLimitRejectsOversizedHeaderBeforeReadingPayload() async throws {
+    let listener = try NWListener(using: .tcp, on: .any)
+    let rejected = expectation(description: "rejected oversized frame")
+    listener.newConnectionHandler = { incoming in
+      Task { @MainActor in
+        let peer = FramedConnection(accepting: incoming)
+        defer { peer.close() }
+        do {
+          try await peer.start()
+          _ = try await peer.receive(maximumBytes: 65_536)
+          XCTFail("Expected rejection")
+        } catch let error as TransportError {
+          XCTAssertEqual(error.message, "消息长度无效。")
+        } catch { XCTFail("\(error)") }
+        rejected.fulfill()
+      }
+    }
+    try await start(listener)
+    defer { listener.cancel() }
+    let socket = NWConnection(host: "127.0.0.1", port: listener.port!, using: .tcp)
+    socket.start(queue: .main)
+    defer { socket.cancel() }
+    socket.send(content: Data([0, 1, 0, 1]), completion: .idempotent)
+    await fulfillment(of: [rejected], timeout: 2)
+  }
+
   func testCaptureRejectsMismatchedRequestIdentity() async throws {
     let listener = try NWListener(using: .tcp, on: .any)
     listener.newConnectionHandler = { incoming in

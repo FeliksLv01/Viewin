@@ -70,6 +70,7 @@ def prepare(args):
     require('Authority=Developer ID Application:' in details, 'Export with a Developer ID Application certificate first.')
     run('codesign', '--verify', '--deep', '--strict', app)
     run('xcrun', 'stapler', 'validate', app)
+    require((app / 'Contents/Helpers/viewin-lookin-bridge').is_file(), 'The app is missing its Lookin bridge.')
     require((app / 'Contents/Helpers/viewin').is_file(), 'The app is missing its bundled CLI.')
     require(args.notes.is_file() and args.notes.stat().st_size > 0, 'Provide a nonempty Markdown release notes file.')
     output = args.output.resolve()
