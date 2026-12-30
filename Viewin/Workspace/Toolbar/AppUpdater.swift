@@ -1,9 +1,11 @@
 import Foundation
 import Observation
-import OSLog
-import Sparkle
 import SwiftUI
 import ViewinSnapshot
+
+#if VIEWIN_SPARKLE
+import OSLog
+import Sparkle
 
 /// Sparkle owns scheduling, preferences, download verification, and installation.
 @MainActor @Observable final class AppUpdater {
@@ -55,6 +57,20 @@ import ViewinSnapshot
   }
 }
 
+#else
+@MainActor final class AppUpdater {
+  static let shared = AppUpdater()
+  let enabled = false
+  let configured = false
+  let canCheck = false
+  let automaticChecks = false
+  let lastCheck: Date? = nil
+
+  func check() {}
+  func setAutomaticChecks(_ value: Bool) {}
+}
+#endif
+
 struct UpdateSettingsView: View {
   private let updater = AppUpdater.shared
   var body: some View {
@@ -69,7 +85,7 @@ struct UpdateSettingsView: View {
         }
         Button(L10n.text("检查更新…")) { updater.check() }.disabled(!updater.canCheck)
       } header: { Text(L10n.text("软件更新")) } footer: {
-        Text(!updater.enabled ? L10n.text("Debug 构建不执行应用更新。请在正式版中检查更新。")
+        Text(!updater.enabled ? L10n.text("此版本未启用在线更新。请从 GitHub Releases 手动下载新版本。")
              : !updater.configured ? L10n.text("更新源尚未配置完成。")
              : L10n.text("更新通过 GitHub Releases 分发，并验证更新签名。自动检查使用 Sparkle 的调度，无需持续扫描。"))
       }

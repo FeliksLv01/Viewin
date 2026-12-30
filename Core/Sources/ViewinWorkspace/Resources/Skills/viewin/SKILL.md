@@ -1,11 +1,11 @@
 ---
 name: viewin
-description: Inspect the live UIKit, SwiftUI, Android View/XML, or Compose hierarchy of an app using the Viewin SDK. Use for layout, dimensions, styling, accessibility, and gesture diagnostics from runtime snapshots.
+description: Inspect the live AppKit, UIKit, SwiftUI, Android View/XML, or Compose hierarchy of an app using the Viewin SDK. Use for layout, dimensions, styling, accessibility, and gesture diagnostics from runtime snapshots.
 ---
 
 # Viewin
 
-Use the bundled CLI without opening the Viewin desktop app. The target app must already integrate Viewin SDK and be running in the foreground on a simulator, emulator, or supported connection. This skill inspects; it does not modify live properties or perform taps.
+Use the bundled CLI without opening the Viewin desktop app. The target app must already integrate Viewin SDK and have a visible window on the local Mac or run in the foreground on a supported mobile target. This skill inspects; it does not modify live properties or perform taps.
 
 The CLI launcher is `scripts/viewin` beside this file. Resolve its absolute path from this skill's location and quote it in shell commands; it does not require PATH configuration, Swift, or Xcode.
 

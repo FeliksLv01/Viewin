@@ -43,7 +43,7 @@ struct ToolbarControl: View {
               Text(target.appName).lineLimit(1).layoutPriority(1)
               Image(systemName: "chevron.right").font(.system(size: 9, weight: .medium))
                 .foregroundStyle(.secondary)
-              Image(systemName: "iphone.gen3").font(.system(size: 13))
+              Image(systemName: target.deviceSymbol).font(.system(size: 13))
               Text(
                 target.osVersion.isEmpty
                   ? target.deviceName : "\(target.deviceName) (\(target.osVersion))"

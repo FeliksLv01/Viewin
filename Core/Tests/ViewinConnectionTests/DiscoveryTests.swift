@@ -2,6 +2,15 @@ import XCTest
 @testable import ViewinConnection
 
 @MainActor final class DiscoveryTests: XCTestCase {
+  func testMacOSDescription() {
+    func description(_ version: String) -> String {
+      InspectionTarget(port: 48721, appName: "Test", appId: "test", deviceName: "Mac",
+        osVersion: version, platform: "macos").osDescription
+    }
+    XCTAssertEqual(description("27.0.1"), "macOS 27.0.1")
+    XCTAssertEqual(description(""), "macOS")
+  }
+
   func testADBDiscoveryOnlyIncludesReadyAuthorizedDevices() {
     let output = "List of devices attached\nemulator-5554\tdevice\nphone\tunauthorized\noffline-phone\toffline\n10.0.0.2:5555 device product:example\n"
     XCTAssertEqual(AndroidBridge.readySerials(output), ["emulator-5554", "10.0.0.2:5555"])

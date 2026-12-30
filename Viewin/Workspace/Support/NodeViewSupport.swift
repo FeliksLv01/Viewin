@@ -5,6 +5,7 @@ import ViewinSnapshot
 extension SnapshotNode {
   var sidebarDetail: String? {
     if listPositionSummary != nil { return nil }
+    if framework == "appkit" { return identifiers["identifier"] ?? identifiers["accessibilityIdentifier"] }
     if framework == "androidView", let resource = identifiers["resourceId"] { return resource.components(separatedBy: "/").last }
     if case .string(let trace) = availableProperty("trace"), !trace.isEmpty { return trace }
     guard case .array(let references) = availableProperty("memberReferences") else { return nil }
@@ -30,6 +31,7 @@ extension SnapshotNode {
 
   var frameworkTitle: String {
     switch framework {
+    case "appkit": "AppKit"
     case "uikit": "UIKit"
     case "swiftui": "SwiftUI"
     case "swiftuiRendering": L10n.text("SwiftUI 渲染图层")

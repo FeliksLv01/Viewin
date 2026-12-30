@@ -45,7 +45,7 @@ import ViewinSnapshot
         return
       }
       guard let target = targets.first else {
-        throw SnapshotIssue(message: L10n.text("没有找到前台 ViewinSDK 或 LookinServer 应用。"))
+        throw SnapshotIssue(message: L10n.text("没有找到可连接的 ViewinSDK 或 LookinServer 应用。"))
       }
       let destination =
         args.firstIndex(of: "--output").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }

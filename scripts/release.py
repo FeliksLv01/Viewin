@@ -49,11 +49,34 @@ def validate_appcast(path, *, version, build, archive, download_url):
     require(len(base64.b64decode(signature, validate=True)) == 64, 'Missing or invalid EdDSA signature.')
 
 
+def verify_preview(args):
+    """Check the extracted ad-hoc preview, including dependencies loaded before main."""
+    contents = args.app.resolve() / 'Contents'
+    info = plistlib.loads((contents / 'Info.plist').read_bytes())
+    require(info.get('CFBundleIdentifier') == 'com.felikslv.Viewin' and info.get('ViewinUpdatesEnabled') == 'NO',
+            'Expected a Viewin release preview with updates disabled.')
+    run('codesign', '--verify', '--deep', '--strict', contents.parent)
+    for path in ('MacOS/Viewin', 'Helpers/viewin', 'Helpers/viewin-lookin-bridge'):
+        binary = contents / path
+        require(set(run('lipo', '-archs', binary, capture=True).split()) == {'arm64', 'x86_64'},
+                f'Expected a universal binary for {path}.')
+        # A valid ad-hoc signature has no Team ID for hardened runtime library validation.
+        for arch in ('arm64', 'x86_64'):
+            output = run('otool', '-arch', arch, '-L', binary, capture=True)
+            dependencies = [line.strip().split(' (compatibility version')[0] for line in output.splitlines()[1:]]
+            require(dependencies, f'No linked libraries found for {path} ({arch}).')
+            for library in dependencies:
+                require(library.startswith(('/usr/lib/', '/System/Library/')),
+                        f'{path} ({arch}) links a non-system library: {library}')
+    print('Verified universal preview', info['CFBundleShortVersionString'])
+
+
 def prepare(args):
     app = args.app.resolve()
     require(app.is_dir() and app.suffix == '.app', 'Choose an exported Viewin.app directory.')
     info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
     require(info.get('CFBundleIdentifier') == 'com.felikslv.Viewin', 'Only the release Viewin app can be distributed.')
+    require(info.get('ViewinUpdatesEnabled') == 'YES', 'A manual preview cannot be distributed as a Sparkle update.')
     version = info['CFBundleShortVersionString']
     build = info['CFBundleVersion']
     require(re.fullmatch(r'\d+\.\d+\.\d+', version), 'Use a stable x.y.z marketing version.')
@@ -113,6 +136,8 @@ def draft(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
+    preview = commands.add_parser('verify-preview', help='Check an extracted universal preview before publishing.')
+    preview.add_argument('app', type=Path)
     prep = commands.add_parser('prepare', help='Create a signed update from an exported, notarized app; never uploads.')
     prep.add_argument('app', type=Path)
     prep.add_argument('--notes', type=Path, required=True)
@@ -122,7 +147,7 @@ def main():
     upload.add_argument('directory', type=Path)
     args = parser.parse_args()
     try:
-        (prepare if args.command == 'prepare' else draft)(args)
+        {'prepare': prepare, 'draft': draft, 'verify-preview': verify_preview}[args.command](args)
     except (ValueError, OSError, KeyError, subprocess.CalledProcessError, ET.ParseError) as error:
         parser.exit(1, 'Release preparation failed: %s\n' % error)
 

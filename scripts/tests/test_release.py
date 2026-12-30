@@ -58,6 +58,19 @@ class ReleaseTests(unittest.TestCase):
                 release.prepare(argparse.Namespace(app=app))
             command.assert_not_called()
 
+    def test_preview_rejects_sparkle_even_if_only_one_slice_links_it(self):
+        app = self.root / 'Viewin.app'
+        (app / 'Contents').mkdir(parents=True)
+        (app / 'Contents/Info.plist').write_bytes(plistlib.dumps({
+            'CFBundleIdentifier': 'com.felikslv.Viewin', 'ViewinUpdatesEnabled': 'NO',
+            'CFBundleShortVersionString': '0.3.0',
+        }))
+        system = 'Viewin:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)'
+        broken = system + '\n\t@rpath/Sparkle.framework/Versions/B/Sparkle (compatibility version 1.6.0)'
+        with patch.object(release, 'run', side_effect=[None, 'arm64 x86_64', system, broken]):
+            with self.assertRaisesRegex(ValueError, r'MacOS/Viewin .*x86_64.*Sparkle'):
+                release.verify_preview(argparse.Namespace(app=app))
+
     def test_modified_prepared_files_are_not_uploaded(self):
         self.write_appcast()
         metadata = dict(repository='FeliksLv01/Viewin', tag='v0.1.0', version='0.1.0', build='1',

@@ -1,6 +1,6 @@
 # Reading a Viewin snapshot
 
-Inspect the actual JSON keys before forming queries; framework-specific property groups vary. Nodes have IDs, parent/child references, a framework/type, identifiers, geometry, properties, and image references. Resolve coordinates through the snapshot's coordinate spaces rather than assuming every frame is a screen rectangle. UIKit/iOS uses points; Android dimensions may be device pixels. Check scale/coordinate metadata before comparing devices.
+Inspect the actual JSON keys before forming queries; framework-specific property groups vary. Nodes have IDs, parent/child references, a framework/type, identifiers, geometry, properties, and image references. Resolve coordinates through the snapshot's coordinate spaces rather than assuming every frame is a screen rectangle. AppKit and UIKit use points. On macOS the origin is the top left of each window’s content area. Android dimensions may be device pixels. Check scale/coordinate metadata before comparing devices.
 
 Property groups contain property IDs, titles, values, availability, and sometimes a reason or presentation hint. An unavailable property is not a false value. Preserve the distinction between empty text, a missing field, and null. Identifiers such as resource IDs, test tags, and member references are better anchors than ephemeral runtime addresses.
 

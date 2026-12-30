@@ -20,6 +20,9 @@ mkdir -p "$helper_dir"
 # SwiftPM resource lookup for a standalone executable uses its adjacent bundle.
 /usr/bin/ditto "$cli_bin/ViewinCore_ViewinSnapshot.bundle" "$helper_dir/ViewinCore_ViewinSnapshot.bundle"
 if [ "${CODE_SIGNING_ALLOWED:-NO}" = YES ] && [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ]; then
+  # Helpers is a nested-code directory. Sign the SwiftPM resource bundle before the outer app.
+  /usr/bin/codesign --force --timestamp \
+    --sign "$EXPANDED_CODE_SIGN_IDENTITY" "$helper_dir/ViewinCore_ViewinSnapshot.bundle"
   /usr/bin/codesign --force --options runtime --timestamp \
     --sign "$EXPANDED_CODE_SIGN_IDENTITY" "$helper_dir/viewin"
   /usr/bin/codesign --force --options runtime --timestamp \

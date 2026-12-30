@@ -16,8 +16,9 @@ public struct InspectionTarget: Identifiable, Sendable, Equatable {
   public let osVersion: String
   public let platform: String
   public var osDescription: String {
-    platform == "android" ? (osVersion.isEmpty ? "Android" : osVersion)
-      : (osVersion.isEmpty ? "iOS" : "iOS \(osVersion)")
+    if platform == "android" { return osVersion.isEmpty ? "Android" : osVersion }
+    let name = platform == "macos" ? "macOS" : "iOS"
+    return osVersion.isEmpty ? name : "\(name) \(osVersion)"
   }
   public let appIconPNG: Data?
   public let screenshotPNG: Data?
@@ -43,10 +44,10 @@ public struct InspectionCapture: Sendable {
 }
 @MainActor public enum InspectionClient {
   public static func discoverDevices() async -> [InspectionTarget] {
-    async let simulators = nativeSimulators()
+    async let local = localSDKTargets()
     async let android = discoverAndroid()
     async let bridged = BridgeClient.discoverAll(simulatorsOnly: false)
-    let targets = await (simulators + android + bridged).sorted {
+    let targets = await (local + android + bridged).sorted {
       if ($0.bridge == nil) != ($1.bridge == nil) { return $0.bridge == nil }
       return $0.port == $1.port ? $0.id < $1.id : $0.port < $1.port
     }
@@ -61,11 +62,11 @@ public struct InspectionCapture: Sendable {
     }
   }
   public static func discoverSimulators() async -> [InspectionTarget] {
-    async let native = nativeSimulators()
+    async let native = localSDKTargets()
     async let bridged = BridgeClient.discoverAll(simulatorsOnly: true)
-    return await (native + bridged).sorted { $0.port < $1.port }
+    return await (native + bridged).filter { $0.platform != "macos" }.sorted { $0.port < $1.port }
   }
-  private static func nativeSimulators() async -> [InspectionTarget] {
+  private static func localSDKTargets() async -> [InspectionTarget] {
     await discover(ports: Array(InspectionWire.simulatorPorts)) { port in
       try? await target(port: port, timeout: 1)
     }

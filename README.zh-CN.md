@@ -9,8 +9,8 @@
 <p align="center"><a href="README.md">English</a> · 简体中文</p>
 
 <p align="center"><strong>看清 App 的视图层级、布局与属性。</strong></p>
-<p align="center">面向开发者和 AI Agent 的移动端布局检查工具。</p>
-<p align="center">UIKit · SwiftUI · Android View / XML · Jetpack Compose</p>
+<p align="center">面向开发者和 AI Agent 的移动端和 macOS 布局检查工具。</p>
+<p align="center">AppKit · UIKit · SwiftUI · Android View / XML · Jetpack Compose</p>
 
 <p align="center">
   <a href="https://github.com/FeliksLv01/Viewin/releases">下载与版本记录</a> ·
@@ -25,7 +25,7 @@
 
 <p align="center"><sub>UIKit 与 SwiftUI 混合界面的真实采集快照：层级树、3D 预览和结构化检查器。</sub></p>
 
-> 当前提供桌面预览版。移动端 SDK 已[独立开源](https://github.com/FeliksLv01/ViewinSDK)，Android Maven 制品托管在公开 GitHub 仓库；SwiftPM 可使用 `0.1.0` 发布标签。以下说明区分已经实现的能力与仍待验证的部分。
+> 当前提供桌面预览版。采集 SDK 已[独立开源](https://github.com/FeliksLv01/ViewinSDK)，Android Maven 制品托管在公开 GitHub 仓库；SwiftPM 可使用 `0.2.0` 版本。以下说明区分已经实现的能力与仍待验证的部分。
 
 ## 能做什么
 
@@ -43,8 +43,9 @@
 
 | 框架 | 当前能力 | 需要注意 |
 | --- | --- | --- |
+| AppKit / macOS SwiftUI | 可见窗口的内容视图树、控件属性与子树截图，macOS 27 可读取 SwiftUI 逻辑树、布局和 CALayer 纹理 | 仅为唯一匹配的文字与图片叶子关联真实纹理，其他节点可回退到合成裁切 |
 | UIKit | View / Layer 层级、属性、截图、手势与控件事件、Table / Collection 列表位置 | Debug 与内部 Release 可显式启用；部分系统绘制效果不能完整重现 |
-| SwiftUI | 可读逻辑树、已识别的 Modifier 与静态手势、渲染图层关联 | 当前适配并实测 iOS 27 模拟器；Release 能力以实际读取结果为准，失败时回退宿主层级 |
+| iOS SwiftUI | 可读逻辑树、已识别的 Modifier 与静态手势、渲染图层关联 | 当前适配并实测 iOS 27 模拟器；Release 能力以实际读取结果为准，失败时回退宿主层级 |
 | Android View / XML | View 树、布局参数、resource ID、状态、截图、RecyclerView / AdapterView 位置 | RecyclerView 包含 Adapter、LayoutManager、ViewHolder 与绑定位置；XML 文件和行号不提供 |
 | Jetpack Compose | Debug 下的布局节点、参数、Modifier 和 Semantics | 内部 Release 可降级为 Semantics；Lazy 列表只采集已放置节点；尚无独立绘制层纹理 |
 
@@ -60,7 +61,7 @@
 
 ### 2. 在自己的 App 中启用 SDK
 
-桌面 App 和移动端 SDK 是两个独立仓库。本仓库不包含移动端采集代码。接入方式见 [ViewinSDK](https://github.com/FeliksLv01/ViewinSDK)：iOS 使用 SwiftPM，Android 使用 [Maven 依赖](https://github.com/FeliksLv01/ViewinSDK/blob/main/android/README.md)，无需导入 SDK 源码模块。
+桌面 App 和采集 SDK 是两个独立仓库。接入方式见 [ViewinSDK](https://github.com/FeliksLv01/ViewinSDK)：iOS 使用 SwiftPM，Android 使用 [Maven 依赖](https://github.com/FeliksLv01/ViewinSDK/blob/main/android/README.md)，无需导入 SDK 源码模块。
 
 **iOS**：选择 `ViewinSDK` 产品，在 App 启动时调用。检查 SwiftUI 时，应在首个 SwiftUI 宿主创建前启动。
 
@@ -72,6 +73,8 @@ try Viewin.start()
 ```
 
 SDK 最低 iOS 15。可通过 `buildType: .debug` 或 `.internalRelease` 声明构建类型；它是诊断信息，不保证某项采集能力一定可用。Debug 和内部 Release 都由宿主显式决定是否集成、启用 SDK。
+
+**macOS 15+** 应用通过 SwiftPM 接入 [ViewinSDK 0.2.0](https://github.com/FeliksLv01/ViewinSDK/releases/tag/v0.2.0)，启动方式同 iOS。沙盒应用需启用 **Incoming Connections (Server)**。与 iOS 模拟器同时运行时可用 `try Viewin.start(port: 48726)` 避免端口冲突，自动发现范围为 `48721...48726`。
 
 **Android**：添加 [SDK Maven 仓库](https://github.com/FeliksLv01/ViewinSDK/blob/main/android/README.md)后，依赖 `io.github.felikslv01.viewin:viewin-sdk:0.1.0`，或 Compose 模块 `io.github.felikslv01.viewin:viewin-compose:0.1.0`。在 `Application.onCreate` 中启动。普通 View 宿主依赖 `viewin-sdk`；Compose 宿主选择包含基础 SDK 的可选模块 `viewin-compose`，并在首次 `setContent` 前启动。
 
@@ -94,10 +97,11 @@ Android 最低 API 29。当前 Compose 适配基于 UI / tooling-data 1.10.6；�
 
 模拟器自动扫描 `47164–47169`。USB 真机通过 usbmuxd 探测 `47175–47179`。使用 CLI 时先执行 `viewin --list`，真机用列表中的端口和设备编号指定目标，例如 `viewin --port 47175 --usb 3`。
 
-保持目标 App 在前台，打开 Viewin。启动页会显示找到的 App；仅找到一个时自动读取，多个时点击预览进入。检查期间可在工具栏切换 App，也可以打开已保存的快照。
+保持移动应用在前台，或让 Mac 应用至少显示一个未最小化的窗口，然后打开 Viewin。启动页会显示找到的 App；仅找到一个时自动读取，多个时点击预览进入。检查期间可在工具栏切换 App，也可以打开已保存的快照。
 
 | 连接方式 | 当前状态 |
 | --- | --- |
+| 本机 macOS 应用 | 已验证，通过 SDK 直连，可切换到其他应用 |
 | iOS 模拟器 | 已验证，本机直连 SDK |
 | Android 模拟器 | 已验证，自动发现并建立 ADB 转发 |
 | Android USB 真机 | 连接路径已实现，需要授权 USB 调试；尚未完成真机实测 |
@@ -106,7 +110,7 @@ Android 最低 API 29。当前 Compose 适配基于 UI / tooling-data 1.10.6；�
 
 SDK 默认只监听 `127.0.0.1:48721`。Android 需要先通过 Android Studio 或 `adb start-server` 启动本机 ADB 服务。Viewin 直接与 ADB 服务通信，按需发现设备和建立转发，无需桌面 App 启动外部 ADB 进程。
 
-找不到 App 时，先确认 SDK 已启动、目标 App 位于前台，以及 Android 的 ADB 服务和设备授权正常，再点击重新查找。
+找不到 App 时，先确认 SDK 已启动、目标 App 有可见窗口或位于前台，以及 Android 的 ADB 服务和设备授权正常，再点击重新查找。
 
 ## CLI 与 Agent Skill
 
@@ -152,7 +156,7 @@ JSON 使用压缩存储；PNG 不重复压缩，图片按内容去重。CLI 的 
 
 ## 应用更新
 
-预览版请从 [GitHub Releases](https://github.com/FeliksLv01/Viewin/releases) 手动下载更新。v0.2.0 安装包禁用了 [Sparkle](https://sparkle-project.org/) 在线更新，未发布 `appcast.xml`。
+预览版请从 [GitHub Releases](https://github.com/FeliksLv01/Viewin/releases) 手动下载更新。v0.3.0 安装包禁用了 [Sparkle](https://sparkle-project.org/) 在线更新，未发布 `appcast.xml`。
 
 ## 实现参考与依赖
 

@@ -6,6 +6,9 @@ extension SnapshotNode {
   /// Compact runtime host labels in the tree; typeName keeps the complete type for inspection.
   public var sidebarTitle: String {
     if typeName.contains("_UIHostingView") { return "_UIHostingView" }
+    if framework == "appkit", let generic = name.firstIndex(of: "<") {
+      return String(name[..<generic])
+    }
     return name
   }
   public func availableProperty(_ id: String) -> JSONValue? {

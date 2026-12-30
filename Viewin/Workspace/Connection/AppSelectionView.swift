@@ -5,6 +5,10 @@ import ViewinProtocol
 import ViewinSnapshot
 import ViewinWorkspace
 
+extension InspectionTarget {
+  var deviceSymbol: String { platform == "macos" ? "desktopcomputer" : "iphone.gen3" }
+}
+
 struct TargetAppIcon: View {
   let data: Data?
   var body: some View {
@@ -86,7 +90,7 @@ struct AppSelectionView: View {
           .popover(isPresented: $showingHelp) {
             VStack(alignment: .leading, spacing: 10) {
               Text(L10n.text("连接 App")).font(.headline)
-              Text(L10n.text("将集成了 ViewinSDK 或 LookinServer 的 App 保持在前台，然后重新查找。支持 iOS 模拟器、Android 模拟器和已授权的 Android USB 设备。"))
+              Text(L10n.text("请保持移动应用在前台，或让接入 ViewinSDK 的本机 Mac 应用至少有一个窗口未隐藏或最小化，然后重新查找。"))
               Text(L10n.text("Android 需先启动 Android Studio 或 ADB 服务，并授权 USB 调试。连接时自动建立转发。"))
                 .foregroundStyle(.secondary)
               Button(L10n.text("重新查找")) {
@@ -128,13 +132,13 @@ struct AppSelectionCard: View {
           if let data = target.screenshotPNG, let image = NSImage(data: data) {
             Image(nsImage: image).resizable().scaledToFit()
           } else {
-            ContentUnavailableView(L10n.text("截图不可用"), systemImage: "iphone")
+            ContentUnavailableView(L10n.text("截图不可用"), systemImage: target.deviceSymbol)
           }
         }.frame(width: 120, height: 220)
         HStack(spacing: 6) {
-          Image(systemName: "iphone.gen3").font(.system(size: 24)).foregroundStyle(.secondary)
+          Image(systemName: target.deviceSymbol).font(.system(size: 24)).foregroundStyle(.secondary)
           VStack(alignment: .leading, spacing: 2) {
-            Text(target.deviceName).font(.system(size: 12)).lineLimit(1)
+            Text(target.platform == "macos" ? target.appName : target.deviceName).font(.system(size: 12)).lineLimit(1)
             Text(target.osDescription + (target.bridgeName.map { " · " + $0 } ?? ""))
               .font(.system(size: 11)).foregroundStyle(.secondary)
           }

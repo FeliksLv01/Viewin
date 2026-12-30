@@ -50,6 +50,23 @@ swift run --package-path Core --scratch-path .build/viewin-core viewin --list
 
 ## 发布版本
 
+### 手动更新的通用预览包
+
+使用 ad-hoc 签名时必须在构建阶段设置 `VIEWIN_ENABLE_UPDATES=NO`。强化运行时会在进入主程序前校验动态库的签名团队，单独修改 Info.plist 无法阻止加载 Sparkle。
+
+```sh
+set -o pipefail
+xcodebuild -project Viewin.xcodeproj -scheme Viewin -configuration Release \
+  -destination 'generic/platform=macOS' -derivedDataPath .build/viewin \
+  'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO VIEWIN_ENABLE_UPDATES=NO \
+  CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- \
+  DEVELOPMENT_TEAM= build 2>&1 | xcbeautify
+```
+
+将生成的 Viewin.app 打包后解压到新目录，运行 `python3 scripts/release.py verify-preview /path/to/extracted/Viewin.app` 检查签名、架构和动态库依赖。发布前还应实际启动解压后的主程序，确认主窗口出现，再验证内置 CLI。
+
+### 支持在线更新的正式版
+
 正式发布需要 Developer ID 签名、公证，以及与 App 中公钥对应的 Sparkle 更新私钥。开发证书签名的测试包不能直接作为正式更新发布。
 
 1. 更新 `Config/Base.xcconfig` 的展示版本和递增构建号。

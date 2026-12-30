@@ -1351,19 +1351,19 @@
       },
       "generatesSymbol": false
     },
-    "将集成了 ViewinSDK 或 LookinServer 的 App 保持在前台，然后重新查找。支持 iOS 模拟器、Android 模拟器和已授权的 Android USB 设备。": {
+    "请保持移动应用在前台，或让接入 ViewinSDK 的本机 Mac 应用至少有一个窗口未隐藏或最小化，然后重新查找。": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将集成了 ViewinSDK 或 LookinServer 的 App 保持在前台，然后重新查找。支持 iOS 模拟器、Android 模拟器和已授权的 Android USB 设备。"
+            "value": "请保持移动应用在前台，或让接入 ViewinSDK 的本机 Mac 应用至少有一个窗口未隐藏或最小化，然后重新查找。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep an app with ViewinSDK or LookinServer in the foreground, then search again. Supports iOS simulators, Android emulators, and authorized Android USB devices."
+            "value": "Keep the mobile app in the foreground or show a window of the local Mac app with ViewinSDK, then search again."
           }
         }
       },
@@ -2755,19 +2755,19 @@
       },
       "generatesSymbol": false
     },
-    "没有找到前台 ViewinSDK 或 LookinServer 应用。": {
+    "没有找到可连接的 ViewinSDK 或 LookinServer 应用。": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "没有找到前台 ViewinSDK 或 LookinServer 应用。"
+            "value": "没有找到可连接的 ViewinSDK 或 LookinServer 应用。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No foreground app with ViewinSDK or LookinServer found."
+            "value": "No reachable app with ViewinSDK or LookinServer found."
           }
         }
       },
@@ -4267,6 +4267,24 @@
         }
       }
     },
+    "Swift 闭包，无法按 Target/Action 枚举": {
+      "extractionState": "manual",
+      "generatesSymbol": false,
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target/Action enumeration is unavailable for Swift closures"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swift 闭包，无法按 Target/Action 枚举"
+          }
+        }
+      }
+    },
     "Swift 闭包，无法按 UIKit Target/Action 枚举": {
       "extractionState": "manual",
       "generatesSymbol": false,
@@ -4465,6 +4483,24 @@
         }
       }
     },
+    "请打开目标 App 的窗口并取消最小化。": {
+      "extractionState": "manual",
+      "generatesSymbol": false,
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show a window of the target app and make sure it is not minimized."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请打开目标 App 的窗口并取消最小化。"
+          }
+        }
+      }
+    },
     "请将目标 App 切到前台。": {
       "extractionState": "manual",
       "generatesSymbol": false,
@@ -4627,20 +4663,20 @@
         }
       }
     },
-    "Debug 构建不执行应用更新。请在正式版中检查更新。": {
+    "此版本未启用在线更新。请从 GitHub Releases 手动下载新版本。": {
       "extractionState": "manual",
       "generatesSymbol": false,
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Updates are disabled in Debug builds. Check for updates in the release app."
+            "value": "Online updates are disabled in this build. Download new versions from GitHub Releases."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Debug 构建不执行应用更新。请在正式版中检查更新。"
+            "value": "此版本未启用在线更新。请从 GitHub Releases 手动下载新版本。"
           }
         }
       }

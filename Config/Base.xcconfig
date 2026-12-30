@@ -1,6 +1,6 @@
 // Shared app identity and version. Update these values for future releases.
-MARKETING_VERSION = 0.2.0
-CURRENT_PROJECT_VERSION = 2
+MARKETING_VERSION = 0.3.0
+CURRENT_PROJECT_VERSION = 5
 
 PRODUCT_NAME = Viewin
 PRODUCT_BUNDLE_IDENTIFIER = com.felikslv.Viewin
@@ -22,3 +22,9 @@ VIEWIN_UPDATE_FEED_URL = https:/$()/github.com/FeliksLv01/Viewin/releases/latest
 VIEWIN_UPDATE_PUBLIC_KEY = 8mj5GQuapgrpB0pES0+wBCCyhJhsmoT3Yv0vJ13kKVk=
 VIEWIN_ENABLE_UPDATES = YES
 ENABLE_HARDENED_RUNTIME = YES
+
+// A runtime preference is too late: dyld loads linked frameworks before main.
+VIEWIN_UPDATE_CONDITION_YES = VIEWIN_SPARKLE
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) $(VIEWIN_UPDATE_CONDITION_$(VIEWIN_ENABLE_UPDATES))
+VIEWIN_UPDATE_LDFLAGS_NO = -Wl,-dead_strip_dylibs
+OTHER_LDFLAGS = $(inherited) $(VIEWIN_UPDATE_LDFLAGS_$(VIEWIN_ENABLE_UPDATES))
